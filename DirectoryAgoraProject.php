@@ -2,6 +2,7 @@
 use Sabre\DAV;
 
 require_once 'FileAgoraProject.php';
+require_once 'NameSanitizer.php';
 
 class DirectoryAgoraProject extends DAV\Collection
 {
@@ -20,6 +21,8 @@ class DirectoryAgoraProject extends DAV\Collection
 
     private $space_id;
 
+    private $davName;
+
     function __construct($idPath, $strPath, $lastModified, $pdo, $authBackend, $parent = NULL, $space_id = NULL)
     {
         $this->strPath = $strPath;
@@ -29,6 +32,7 @@ class DirectoryAgoraProject extends DAV\Collection
         $this->lastModified = $lastModified;
         $this->parent = $parent;
         $this->space_id = $space_id;
+        $this->davName = sanitizeDavName($strPath);
 
         if ($this->parent != NULL && $this->space_id == NULL)
             $this->space_id = $this->parent->space_id;
@@ -122,12 +126,21 @@ class DirectoryAgoraProject extends DAV\Collection
         foreach ($result as $value)
             $children[] = new FileAgoraProject($value['_id'], $value['name'], $value['realName'], (($value['date_modif'] != NULL) ? $value['date_modif'] : $value['date_crea']), $this->pdo, $this);
 
-        return $children;
+        return deduplicateDavNames($children);
     }
 
     function getName()
     {
-        return html_entity_decode($this->strPath);
+        return $this->davName;
+    }
+
+    /**
+     * Override the exposed WebDAV name (used to resolve sibling name collisions).
+     * Not named setName() on purpose: that method is used by WebDAV MOVE/rename.
+     */
+    function setDavName($davName)
+    {
+        $this->davName = $davName;
     }
 
     function getLastModified()

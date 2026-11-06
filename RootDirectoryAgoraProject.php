@@ -25,6 +25,6 @@ class RootDirectoryAgoraProject extends DirectoryAgoraProject
         foreach ($result as $value)
             $children[] = new DirectoryAgoraProject(1, $value['name'], (($value['date_modif'] != NULL) ? $value['date_modif'] : $value['date_crea']), $this->pdo, $this->authBackend, $this,$value['_id']);
 
-        return $children;
+        return deduplicateDavNames($children);
     }
 }

@@ -2,6 +2,7 @@
 use Sabre\DAV;
 use Sabre\DAV\Exception;
 
+require_once 'NameSanitizer.php';
 require_once '../app/misc/google-api-php-client/vendor/guzzlehttp/psr7/src/MimeType.php';
 
 class FileAgoraProject extends DAV\File
@@ -21,6 +22,8 @@ class FileAgoraProject extends DAV\File
 
     private $directoryAgoraProjectParent;
 
+    private $davName;
+
     function __construct($idFile, $strName, $nom_reel, $lastModified, $pdo, $directoryAgoraProjectParent = NULL)
     {
         $this->strName = $strName;
@@ -29,12 +32,22 @@ class FileAgoraProject extends DAV\File
         $this->nom_reel = $nom_reel;
         $this->lastModified = $lastModified;
         $this->directoryAgoraProjectParent = $directoryAgoraProjectParent;
+        $this->davName = sanitizeDavName($strName);
         $this->size = filesize($this->generateRealPath());
     }
 
     function getName()
     {
-        return html_entity_decode($this->strName);
+        return $this->davName;
+    }
+
+    /**
+     * Override the exposed WebDAV name (used to resolve sibling name collisions).
+     * Not named setName() on purpose: that method is used by WebDAV MOVE/rename.
+     */
+    function setDavName($davName)
+    {
+        $this->davName = $davName;
     }
 
     function getSize()
