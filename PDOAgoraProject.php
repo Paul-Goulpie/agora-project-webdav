@@ -1,12 +1,6 @@
 <?php
 use Sabre\DAV\Auth\Backend\AbstractBasic;
 
-require_once '../app/Common/MdlObjectMisc.php';
-require_once '../app/Common/MdlObjectMenu.php';
-require_once '../app/Common/MdlObject.php';
-require_once '../app/Common/MdlPerson.php';
-require_once '../app/ModUser/MdlUser.php';
-
 class PDOAgoraProject extends AbstractBasic {
 	
 	protected $pdo;
@@ -25,11 +19,11 @@ class PDOAgoraProject extends AbstractBasic {
 		$stmt = $this->pdo->prepare('SELECT password,_id FROM '.$this->tableName.' WHERE login = ?');
 		$stmt->execute([$username]);
 		$result_db = $stmt->fetch();
+		if ($result_db === false)
+			return false;
 		$hashPassDb = $result_db['password'];
-		$hashPassHtml = MdlUser::passwordSha1($password);
-		$passVerified = password_verify($password,$hashPassDb);
 
-		if ($passVerified || $hashPassHtml == $hashPassDb)
+		if (password_verify($password,$hashPassDb) || hash_equals((string) $hashPassDb, self::legacyPasswordHash($password)))
 		{
 			$result = true;
 			$this->idUser = $result_db['_id'];
@@ -38,6 +32,18 @@ class PDOAgoraProject extends AbstractBasic {
 		return $result;
 	}	
 	
+	/**
+	 * Salted SHA-1 hash of Agora-Project before password_hash() (removed
+	 * from Agora in 2025: MdlUser::passwordSha1). Accounts whose password
+	 * was not changed since still store it. Kept here so that the plugin
+	 * does not depend on Agora's internal classes.
+	 */
+	static function legacyPasswordHash($password)
+	{
+		$salt = (!defined('AGORA_SALT') || empty(AGORA_SALT)) ? 'Ag0rA-Pr0j3cT' : AGORA_SALT;
+		return sha1($salt.sha1($password));
+	}
+
 	function getIdUser()
 	{
 		return $this->idUser;		

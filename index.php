@@ -9,7 +9,10 @@ require_once 'PDOAgoraProject.php';
 require_once 'DirectoryAgoraProject.php';
 require_once 'RootDirectoryAgoraProject.php';
 
-$pdo = new \PDO('mysql:dbname='.db_name,db_login,db_password);
+// db_host comes from Agora's config: "localhost" on a classic install, the
+// database container name ("db") with Docker. Without it PDO falls back to
+// the local socket and fails when the database runs elsewhere.
+$pdo = new \PDO('mysql:host='.db_host.';dbname='.db_name,db_login,db_password);
 $pdo->exec("set names utf8");
 
 // Throwing exceptions when PDO comes across an error:

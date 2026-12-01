@@ -3,7 +3,9 @@ use Sabre\DAV;
 use Sabre\DAV\Exception;
 
 require_once 'NameSanitizer.php';
-require_once '../app/misc/google-api-php-client/vendor/guzzlehttp/psr7/src/MimeType.php';
+// MIME types: Guzzle's table shipped with Agora, when present.
+if (is_file('../app/misc/google-api-php-client/vendor/guzzlehttp/psr7/src/MimeType.php'))
+    require_once '../app/misc/google-api-php-client/vendor/guzzlehttp/psr7/src/MimeType.php';
 
 class FileAgoraProject extends DAV\File
 {
@@ -62,9 +64,9 @@ class FileAgoraProject extends DAV\File
 
     function getContentType()
     {
-        $result = null;
-        $result = GuzzleHttp\Psr7\MimeType::fromFilename($this->nom_reel);
-        return $result;
+        if (class_exists('GuzzleHttp\\Psr7\\MimeType'))
+            return GuzzleHttp\Psr7\MimeType::fromFilename($this->nom_reel);
+        return null;
     }
 
     function findNextParent($directoryAgoraProjectFind)
