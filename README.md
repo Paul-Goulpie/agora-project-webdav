@@ -4,7 +4,22 @@
 
 agora-project-webdav is a plugin for [Agora-Project](https://www.agora-project.net) to implement webdav protocol for access files ressources in **read mode only** over [webdav](https://en.wikipedia.org/wiki/WebDAV) protocol.
 
-This php project use [SabreDAV](https://en.wikipedia.org/wiki/SabreDAV) and works with v. 3.4.4 of [Agora-Project](https://www.agora-project.net) (not tested on other versions but can be functional).
+This php project use [SabreDAV](https://en.wikipedia.org/wiki/SabreDAV).
+
+### Compatibility
+
+| Agora-Project | Plugin |
+|---------------|--------|
+| 24.11.1 to **26.11.3** (tested 2026-12-01) | this version (`master`) |
+| 24.8.3 | `b740f3e` |
+| 3.4.4 | `b828e10` |
+| 2.15.2 | `v2.15.2` |
+
+The plugin reads Agora's `DATAS/config.inc.php` (`db_host`, `db_name`,
+`db_login`, `db_password`, `AGORA_SALT`) and its tables (`ap_user`,
+`ap_space`, `ap_joinSpaceUser`, `ap_fileFolder`, `ap_file`,
+`ap_fileVersion`, `ap_objectTarget`, `ap_userGroup`); it does not load
+Agora's PHP classes.
 
 ### Installation
 
