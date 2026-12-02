@@ -52,6 +52,20 @@ class FileAgoraProject extends DAV\File
         $this->davName = $davName;
     }
 
+    function getIdFile()
+    {
+        return $this->idFile;
+    }
+
+    /**
+     * Changes with the file's content: Agora stores each new version under
+     * a new real name, and the size and date are checked as well.
+     */
+    function getETag()
+    {
+        return '"' . md5($this->idFile . "\0" . $this->nom_reel . "\0" . $this->size . "\0" . $this->lastModified) . '"';
+    }
+
     function getSize()
     {
         return $this->size;

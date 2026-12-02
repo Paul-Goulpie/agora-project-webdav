@@ -23,6 +23,10 @@ class DirectoryAgoraProject extends DAV\Collection
 
     private $davName;
 
+    private $children = NULL;
+
+    private $etag = NULL;
+
     function __construct($idPath, $strPath, $lastModified, $pdo, $authBackend, $parent = NULL, $space_id = NULL)
     {
         $this->strPath = $strPath;
@@ -48,7 +52,38 @@ class DirectoryAgoraProject extends DAV\Collection
         return $this->parent;
     }
 
+    function getSpaceId()
+    {
+        return $this->space_id;
+    }
+
+    /**
+     * Children, read once per request (the ETag below walks the tree).
+     */
     function getChildren()
+    {
+        if ($this->children === NULL)
+            $this->children = $this->loadChildren();
+        return $this->children;
+    }
+
+    /**
+     * Folder ETag, as Nextcloud clients expect it: it changes whenever
+     * anything below the folder changes (added, removed, renamed, modified
+     * file or folder), so that a sync client can skip unchanged subtrees.
+     */
+    function getETag()
+    {
+        if ($this->etag === NULL) {
+            $parts = [];
+            foreach ($this->getChildren() as $child)
+                $parts[] = $child->getName() . "\0" . $child->getETag();
+            $this->etag = '"' . md5($this->getName() . "\0" . implode("\0", $parts)) . '"';
+        }
+        return $this->etag;
+    }
+
+    protected function loadChildren()
     {
         $pdostatement = $this->pdo->prepare("
             SELECT DISTINCT `ap_fileFolder`.`_id`,

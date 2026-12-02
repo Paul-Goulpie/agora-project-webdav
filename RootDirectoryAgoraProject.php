@@ -3,7 +3,7 @@
 class RootDirectoryAgoraProject extends DirectoryAgoraProject
 {
 
-    function getChildren()
+    protected function loadChildren()
     {
         $pdostatement = $this->pdo->prepare("
             SELECT DISTINCT `ap_space`.`_id`,
