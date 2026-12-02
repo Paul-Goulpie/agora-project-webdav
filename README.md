@@ -10,7 +10,7 @@ This php project use [SabreDAV](https://en.wikipedia.org/wiki/SabreDAV).
 
 | Agora-Project | Plugin |
 |---------------|--------|
-| 24.11.1 to **26.11.3** (tested 2026-12-01) | this version (`master`) |
+| 24.11.1 to **26.11.3** (tested 2026-12-02) | this version (`master`) |
 | 24.8.3 | `b740f3e` |
 | 3.4.4 | `b828e10` |
 | 2.15.2 | `v2.15.2` |
@@ -36,6 +36,25 @@ After install use webdav client : as Windows Explorer or Nautilus or [cadaver](h
 or
 
  * dav://*your_base_url_agora_project*/webdav/index.php    -  (for Nautilus)
+
+### Nextcloud clients
+
+Clients that only know Nextcloud (for instance
+[MobileSheets](https://www.zubersoft.com/mobilesheets/) sync) can use the
+same read-only tree. Give them, as server address, either
+
+ * https://*your_base_url_agora_project*/webdav
+
+or, when the web server maps `/remote.php` and `/status.php` of Agora's root
+to the plugin (Apache: `Alias /remote.php /path/to/agora/webdav/remote.php`
+and `Alias /status.php /path/to/agora/webdav/status.php`),
+
+ * https://*your_base_url_agora_project*
+
+with your Agora login and password. The plugin answers `status.php`,
+`remote.php/dav/files/<login>/` and the legacy `remote.php/webdav/`, with the
+properties sync clients rely on: ETags (a folder's changes when anything
+below it changes), `oc:fileid` and read-only `oc:permissions`.
 
 ## Issues And Bug Reports
 
