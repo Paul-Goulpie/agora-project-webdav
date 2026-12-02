@@ -8,7 +8,9 @@ use Sabre\DAV\INode;
  *   oc:fileid       stable numeric id (distinct for files, folders, spaces)
  *   oc:id           same, as a string
  *   oc:permissions  "G" (readable) on files, "G" on folders: read only
- *   oc:size         file size (folders: not computed, -1 is not sent)
+ *   oc:size         file size; for folders the size of the whole subtree
+ *   d:displayname, and for folders d:getcontenttype (httpd/unix-directory)
+ *   and d:getlastmodified (newest content when Agora has no date)
  * ETags themselves come from the nodes (getETag()).
  */
 class NextcloudPlugin extends DAV\ServerPlugin
@@ -55,9 +57,23 @@ class NextcloudPlugin extends DAV\ServerPlugin
         $propFind->handle('{DAV:}getetag', function () use ($node) {
             return method_exists($node, 'getETag') ? $node->getETag() : NULL;
         });
+        $propFind->handle('{DAV:}displayname', function () use ($node) {
+            return ($node instanceof RootDirectoryAgoraProject) ? NULL : $node->getName();
+        });
         if ($node instanceof DAV\IFile) {
             $propFind->handle('{' . self::NS_OWNCLOUD . '}size', function () use ($node) {
                 return $node->getSize();
+            });
+        } elseif ($node instanceof DirectoryAgoraProject) {
+            // As Nextcloud: folders have a size (whole subtree) and a type.
+            $propFind->handle('{' . self::NS_OWNCLOUD . '}size', function () use ($node) {
+                return $node->getTreeSize();
+            });
+            $propFind->handle('{DAV:}getcontenttype', function () {
+                return 'httpd/unix-directory';
+            });
+            $propFind->handle('{DAV:}getlastmodified', function () use ($node) {
+                return new DAV\Xml\Property\GetLastModified($node->getLastModified());
             });
         }
     }

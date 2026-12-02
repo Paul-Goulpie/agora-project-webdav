@@ -27,6 +27,10 @@ class DirectoryAgoraProject extends DAV\Collection
 
     private $etag = NULL;
 
+    private $treeSize = NULL;
+
+    private $treeModified = NULL;
+
     function __construct($idPath, $strPath, $lastModified, $pdo, $authBackend, $parent = NULL, $space_id = NULL)
     {
         $this->strPath = $strPath;
@@ -178,8 +182,35 @@ class DirectoryAgoraProject extends DAV\Collection
         $this->davName = $davName;
     }
 
+    /**
+     * Date of the folder, or of its most recent content when Agora has none
+     * (root, some spaces): clients expect a date on every entry.
+     */
     function getLastModified()
     {
-        return $this->lastModified;
+        if ($this->lastModified)
+            return $this->lastModified;
+        if ($this->treeModified === NULL) {
+            $this->treeModified = 0;
+            foreach ($this->getChildren() as $child)
+                $this->treeModified = max($this->treeModified, (int) $child->getLastModified());
+            // Empty: a fixed date, so that it does not look modified.
+            if ($this->treeModified === 0)
+                $this->treeModified = 946684800; // 2000-01-01
+        }
+        return $this->treeModified;
+    }
+
+    /**
+     * Total size of the files below the folder (Nextcloud oc:size).
+     */
+    function getTreeSize()
+    {
+        if ($this->treeSize === NULL) {
+            $this->treeSize = 0;
+            foreach ($this->getChildren() as $child)
+                $this->treeSize += ($child instanceof DirectoryAgoraProject) ? $child->getTreeSize() : (int) $child->getSize();
+        }
+        return $this->treeSize;
     }
 }
